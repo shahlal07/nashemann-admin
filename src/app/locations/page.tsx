@@ -1,5 +1,3 @@
-"use server";
-
 import { MapPin, Search, Clock3, Store, ShieldCheck, ExternalLink, UserRound } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
 import { Card } from "@/components/ui/Card";
@@ -61,7 +59,7 @@ function parseConsentLocation(value: unknown): Omit<LocationCapture, "capturedAt
   };
 }
 
-async function findCustomersWithLocations(term: string): Promise<CustomerResult[]> {
+async function findCustomersWithLocations(term: string, actor: string): Promise<CustomerResult[]> {
   const admin = createAdminClient();
   const escaped = term.replace(/[\\%_]/g, "\\$&");
   const pattern = `%${escaped}%`;
@@ -93,12 +91,13 @@ async function findCustomersWithLocations(term: string): Promise<CustomerResult[
     .slice(0, 30);
 
   if (profiles.length === 0) {
-    await admin.from("audit_log").insert({
+    const { error: emptyAuditError } = await admin.from("audit_log").insert({
       action: "customer_location_search",
-      actor: "Super Admin",
+      actor,
       entity: "customer_locations",
       detail: "Customer location directory searched; no customer profiles matched.",
     });
+    if (emptyAuditError) throw new Error(`Could not record location search: ${emptyAuditError.message}`);
     return [];
   }
 
@@ -153,6 +152,7 @@ async function findCustomersWithLocations(term: string): Promise<CustomerResult[
     entity: "customer_locations",
     detail: `Customer location directory searched; ${results.length} customer profile(s) returned with ${captureCount} consented checkout location capture(s).`,
   });
+  if (auditError) throw new Error(`Could not record location search: ${auditError.message}`);
 
   return results;
 }
@@ -169,10 +169,10 @@ export default async function CustomerLocationsPage({
 }: {
   searchParams: Promise<{ q?: string }>;
 }) {
-  await requireSuperAdmin();
+  const { user } = await requireSuperAdmin();
   const params = await searchParams;
   const query = (params.q ?? "").trim().slice(0, 100);
-  const customers = query.length >= 2 ? await findCustomersWithLocations(query) : [];
+  const customers = query.length >= 2 ? await findCustomersWithLocations(query, user.email ?? user.id) : [];
   const captureCount = customers.reduce((sum, customer) => sum + customer.locations.length, 0);
 
   return (
