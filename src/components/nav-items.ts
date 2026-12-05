@@ -25,6 +25,7 @@ import {
   Wallet,
   Mail,
   MapPin,
+  Eye,
 } from "lucide-react";
 
 export type NavItem = {
@@ -86,6 +87,7 @@ export const NAV_SECTIONS: NavSection[] = [
     items: [
       { label: "Rewards & Referrals", href: "/loyalty", icon: Gift },
       { label: "Analytics", href: "/analytics", icon: BarChart3 },
+      { label: "Visitor Intelligence", href: "/visitors", icon: Eye, superAdminOnly: true },
       { label: "Tenant Health", href: "/health", icon: Activity },
       { label: "Reports", href: "/reports", icon: FileDown },
       { label: "AI Assistant", href: "/assistant", icon: Sparkles },
