@@ -146,9 +146,9 @@ async function findCustomersWithLocations(term: string, actor: string): Promise<
   }));
 
   const captureCount = results.reduce((sum, profile) => sum + profile.locations.length, 0);
-  await admin.from("audit_log").insert({
+  const { error: auditError } = await admin.from("audit_log").insert({
     action: "customer_location_search",
-    actor: "Super Admin",
+    actor,
     entity: "customer_locations",
     detail: `Customer location directory searched; ${results.length} customer profile(s) returned with ${captureCount} consented checkout location capture(s).`,
   });
