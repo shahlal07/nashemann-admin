@@ -24,6 +24,7 @@ import {
   UserCircle,
   Wallet,
   Mail,
+  MapPin,
 } from "lucide-react";
 
 export type NavItem = {
@@ -64,6 +65,7 @@ export const NAV_SECTIONS: NavSection[] = [
       { label: "Reviews", href: "/reviews", icon: Star },
       { label: "Bug Reports", href: "/bugs", icon: Bug, badgeKey: "pendingBugReports" },
       { label: "Support", href: "/support", icon: Headset },
+      { label: "Customer Locations", href: "/locations", icon: MapPin, superAdminOnly: true },
     ],
   },
   {
