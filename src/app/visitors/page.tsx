@@ -48,13 +48,6 @@ export default async function VisitorsPage() {
   const uniqueVisitors = new Set(sessions.map((session) => session.visitor_id)).size;
   const storeCount = new Set(sessions.map((session) => session.store_host)).size;
 
-  await admin.from("audit_log").insert({
-    action: "visitor_intelligence_view",
-    actor: user.email ?? user.id,
-    entity: "visitor_sessions",
-    detail: "Super Admin opened the cross-store anonymous visitor activity dashboard.",
-  });
-
   return (
     <div>
       <PageHeader title="Visitor intelligence" description="Consent-based anonymous visitor activity across Nashemann storefronts." />
@@ -64,7 +57,7 @@ export default async function VisitorsPage() {
       </div>
       <div className="mb-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <Metric icon={Activity} label="Active now" value={activeSessions.length.toLocaleString()} />
-        <Metric icon={Users} label="Unique visitors" value={uniqueVisitors.toLocaleString()} />
+        <Metric icon={Users} label="Unique visitor IDs shown" value={uniqueVisitors.toLocaleString()} />
         <Metric icon={Eye} label="Page views" value={(eventsResult.count ?? 0).toLocaleString()} />
         <Metric icon={Globe2} label="Stores represented" value={storeCount.toLocaleString()} />
       </div>
