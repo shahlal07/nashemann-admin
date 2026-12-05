@@ -16,6 +16,10 @@ type VisitorSession = {
   country_code: string | null;
   region_code: string | null;
   city: string | null;
+  precise_latitude: number | null;
+  precise_longitude: number | null;
+  precise_accuracy_m: number | null;
+  precise_location_captured_at: string | null;
   first_seen: string;
   last_seen: string;
 };
@@ -34,7 +38,7 @@ export default async function VisitorsPage() {
   const since = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
   const [sessionsResult, eventsResult] = await Promise.all([
     admin.from("visitor_sessions")
-      .select("session_id, visitor_id, store_host, current_path, referrer_host, country_code, region_code, city, first_seen, last_seen")
+      .select("session_id, visitor_id, store_host, current_path, referrer_host, country_code, region_code, city, precise_latitude, precise_longitude, precise_accuracy_m, precise_location_captured_at, first_seen, last_seen")
       .gte("last_seen", since)
       .order("last_seen", { ascending: false })
       .limit(250),
@@ -100,6 +104,13 @@ export default async function VisitorsPage() {
                   <div>
                     <p className="flex items-center gap-1.5 text-xs font-medium text-[var(--text-muted)]"><MapPin size={13} /> Approximate location</p>
                     <p className="mt-1 text-sm text-[var(--text)]">{place || "Unavailable"}</p>
+                    {session.precise_latitude !== null && session.precise_longitude !== null ? (
+                      <div className="mt-2">
+                        <p className="text-xs font-medium text-[var(--text)]">Precise GPS · ±{Math.round(session.precise_accuracy_m ?? 0)} m</p>
+                        <a className="mt-1 inline-block text-xs font-semibold text-[var(--accent-violet)] underline" href={`https://www.google.com/maps?q=${session.precise_latitude},${session.precise_longitude}`} target="_blank" rel="noreferrer">Open exact coordinates in Maps</a>
+                        <p className="mt-1 text-[0.68rem] text-[var(--text-faint)]">Captured {session.precise_location_captured_at ? time(session.precise_location_captured_at) : "time unavailable"}</p>
+                      </div>
+                    ) : <p className="mt-1 text-xs text-[var(--text-faint)]">Precise GPS not granted</p>}
                     <p className="mt-1 text-xs text-[var(--text-faint)]">Last active {time(session.last_seen)}</p>
                   </div>
                 </div>
@@ -111,7 +122,7 @@ export default async function VisitorsPage() {
 
       <p className="mt-5 flex items-start gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3 text-xs leading-relaxed text-[var(--text-muted)]">
         <ShieldCheck size={15} className="mt-0.5 shrink-0 text-[var(--success)]" />
-        Privacy: visitor analytics runs only after optional analytics consent. Locations are approximate network-derived country/region/city signals, not GPS. Raw IP addresses, camera data, device fingerprints and anonymous visitor identities are not collected. Precise checkout GPS remains separate and requires its own consent.
+        Privacy: visitor analytics runs only after optional analytics consent. Precise GPS is captured only after the visitor chooses Accept all (or enables location in settings) and separately grants the browser location prompt. It is visible only to authorized superadmins here. Approximate network location is shown separately. Raw IP addresses, camera data and device fingerprints are not collected. Checkout GPS remains a separate order-related capture.
       </p>
     </div>
   );
